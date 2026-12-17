@@ -1,443 +1,397 @@
-// ==========================================
-// A NIGHT OUT - index.js
-// ==========================================
-
-// UK outing locations: latitude and longitude.
-// Replace with a geocoding API later.
-
-const locations = {
-    Windsor: [51.4817, -0.6136],
-    Slough: [51.5105, -0.595],
-    Marlow: [51.5719, -0.776],
-    Maidenhead: [51.522, -0.719],
-    Reading: [51.4543, -0.9781],
-    London: [51.5074, -0.1278],
-    Ascot: [51.4108, -0.6748],
-    Uxbridge: [51.546, -0.479]
-};
-
-// ==========================================
-// AVAILABLE INTERESTS
-// ==========================================
-
-const interests = [
-    "Fine dining",
-    "Cocktail bars",
-    "Live music",
-    "Country pubs",
-    "Theatre",
-    "Comedy",
-    "Dancing",
-    "Cinema",
-    "Art & culture",
-    "Casual dining"
-];
+// =========================================
+// A NIGHT OUT - FRONTEND
+// =========================================
 
 const $ = id => document.getElementById(id);
 
-// ==========================================
-// DATE HELPER
-// ==========================================
+let history = [];
+let criteria = {};
+let busy = false;
 
-function dateAfter(days) {
-    const d = new Date();
+const welcomeMessage =
+    "Hello! ♡ What kind of date do you fancy? " +
+    "Tell me about the person you'd love to meet, " +
+    "what you'd enjoy doing together, or where " +
+    "you'd like to go.";
 
-    d.setDate(d.getDate() + days);
+// =========================================
+// DISPLAY CHAT MESSAGE
+// =========================================
 
-    return `${d.getFullYear()}-${
-        String(d.getMonth() + 1).padStart(2, "0")
-    }-${
-        String(d.getDate()).padStart(2, "0")
-    }`;
+function addMessage(role, content) {
+
+    const message = document.createElement("div");
+
+    message.className = `message ${role}`;
+    message.textContent = content;
+
+    $("messages").appendChild(message);
+
+    scrollToBottom();
+
+    return message;
 }
 
-// ==========================================
-// MOCK USER PROFILES
-// Replace with SQLite database later.
-// ==========================================
+function scrollToBottom() {
 
-const profiles = [
-    {
-        id: "USR001",
-        name: "James",
-        location: "Windsor",
-        radius: 10,
-        from: dateAfter(0),
-        to: dateAfter(14),
-        interests: [
-            "Fine dining",
-            "Cocktail bars",
-            "Live music"
-        ]
-    },
-    {
-        id: "USR002",
-        name: "Sarah",
-        location: "Marlow",
-        radius: 15,
-        from: dateAfter(0),
-        to: dateAfter(10),
-        interests: [
-            "Cocktail bars",
-            "Live music",
-            "Theatre"
-        ]
-    },
-    {
-        id: "USR003",
-        name: "David",
-        location: "Maidenhead",
-        radius: 10,
-        from: dateAfter(0),
-        to: dateAfter(7),
-        interests: [
-            "Fine dining",
-            "Country pubs",
-            "Live music"
-        ]
-    },
-    {
-        id: "USR004",
-        name: "Emma",
-        location: "London",
-        radius: 8,
-        from: dateAfter(0),
-        to: dateAfter(14),
-        interests: [
-            "Fine dining",
-            "Theatre",
-            "Dancing"
-        ]
-    },
-    {
-        id: "USR005",
-        name: "Alex",
-        location: "Reading",
-        radius: 20,
-        from: dateAfter(0),
-        to: dateAfter(14),
-        interests: [
-            "Comedy",
-            "Cinema",
-            "Casual dining"
-        ]
-    },
-    {
-        id: "USR006",
-        name: "Rachel",
-        location: "Ascot",
-        radius: 10,
-        from: dateAfter(2),
-        to: dateAfter(12),
-        interests: [
-            "Fine dining",
-            "Country pubs",
-            "Cocktail bars"
-        ]
-    }
-];
+    const messages = $("messages");
 
-// ==========================================
-// GEOLOCATION DISTANCE CALCULATION
-// Haversine formula - distance in miles.
-// ==========================================
-
-function distanceMiles(a, b) {
-
-    const rad = x => x * Math.PI / 180;
-
-    const [lat1, lon1] = a;
-    const [lat2, lon2] = b;
-
-    const h =
-        Math.sin(rad(lat2 - lat1) / 2) ** 2 +
-        Math.cos(rad(lat1)) *
-        Math.cos(rad(lat2)) *
-        Math.sin(rad(lon2 - lon1) / 2) ** 2;
-
-    return 3958.76 * 2 *
-        Math.asin(Math.sqrt(Math.min(1, h)));
+    messages.scrollTop = messages.scrollHeight;
 }
 
-// ==========================================
-// MATCHING ENGINE
-// ==========================================
+// =========================================
+// DISPLAY SEARCH CRITERIA
+// =========================================
 
-function findMatches(request) {
+function renderCriteria(data) {
 
-    return profiles
+    const container = $("criteria");
 
-        // Exclude the requesting user's profile ID.
+    container.replaceChildren();
 
-        .filter(p =>
-            p.id.toLowerCase() !==
-            request.profile.toLowerCase()
-        )
+    const tags = [];
 
-        .map(p => {
-
-            // Calculate geographical distance.
-
-            const distance = distanceMiles(
-                locations[request.location],
-                locations[p.location]
-            );
-
-            // Calculate overlapping dates.
-
-            const from = request.from > p.from
-                ? request.from
-                : p.from;
-
-            const to = request.to < p.to
-                ? request.to
-                : p.to;
-
-            // Identify shared interests.
-
-            const shared = request.interests.filter(
-                i => p.interests.includes(i)
-            );
-
-            // Calculate compatibility score.
-
-            const score = Math.round(
-                100 * shared.length /
-                request.interests.length
-            );
-
-            return {
-                ...p,
-                distance,
-                overlapFrom: from,
-                overlapTo: to,
-                shared,
-                score
-            };
-        })
-
-        // Apply mandatory matching criteria.
-        // Respect both users' geographical radius.
-        // Ensure dates overlap.
-        // Ensure at least one shared interest.
-
-        .filter(p =>
-            p.distance <= Math.min(
-                request.radius,
-                p.radius
-            ) &&
-            p.overlapFrom <= p.overlapTo &&
-            p.shared.length > 0
-        )
-
-        // Rank by compatibility, then distance.
-
-        .sort((a, b) =>
-            b.score - a.score ||
-            a.distance - b.distance
-        );
-}
-
-// ==========================================
-// POPULATE LOCATION DROPDOWN
-// ==========================================
-
-Object.keys(locations).forEach(name => {
-
-    const option = document.createElement("option");
-
-    option.value = name;
-    option.textContent = name;
-
-    $("location").append(option);
-});
-
-// ==========================================
-// POPULATE INTEREST SELECTION
-// ==========================================
-
-interests.forEach((name, i) => {
-
-    const label = document.createElement("label");
-
-    label.className = "chip";
-
-    const checkbox = document.createElement("input");
-
-    checkbox.type = "checkbox";
-    checkbox.name = "interest";
-    checkbox.value = name;
-    checkbox.checked = i < 3;
-
-    const span = document.createElement("span");
-
-    span.textContent = name;
-
-    label.append(checkbox, span);
-
-    $("interests").append(label);
-});
-
-// ==========================================
-// DEFAULT DATE RANGE
-// ==========================================
-
-$("from").value = dateAfter(0);
-$("to").value = dateAfter(7);
-
-// ==========================================
-// RADIUS SLIDER
-// ==========================================
-
-$("radius").addEventListener("input", () => {
-
-    $("miles").value = $("radius").value;
-
-});
-
-// ==========================================
-// HTML ELEMENT HELPER
-// ==========================================
-
-function add(parent, tag, text, cls) {
-
-    const element = document.createElement(tag);
-
-    element.textContent = text;
-
-    if (cls) {
-        element.className = cls;
+    if (data.location) {
+        tags.push(`📍 ${data.location}`);
     }
 
-    parent.append(element);
+    if (data.radius_miles) {
+        tags.push(`🌍 ${data.radius_miles} miles`);
+    }
 
-    return element;
-}
+    if (data.date_from && data.date_to) {
 
-// ==========================================
-// HANDLE USER MATCHING REQUEST
-// ==========================================
+        const dates = data.date_from === data.date_to
+            ? data.date_from
+            : `${data.date_from} to ${data.date_to}`;
 
-$("outing").addEventListener("submit", e => {
+        tags.push(`📅 ${dates}`);
+    }
 
-    e.preventDefault();
+    if (data.age_min && data.age_max) {
+        tags.push(`Age ${data.age_min}–${data.age_max}`);
+    }
 
-    $("error").textContent = "";
+    if (data.relationship) {
+        tags.push(data.relationship);
+    }
 
-    // Retrieve user input.
+    if (data.interests) {
+        tags.push(...data.interests);
+    }
 
-    const request = {
-        profile: $("profile").value.trim(),
-        location: $("location").value,
-        radius: Number($("radius").value),
-        from: $("from").value,
-        to: $("to").value,
+    if (data.personality) {
+        tags.push(...data.personality);
+    }
 
-        interests: [
-            ...document.querySelectorAll(
-                "input[name=interest]:checked"
+    if (data.atmosphere) {
+        tags.push(...data.atmosphere);
+    }
+
+    if (data.excluded_interests) {
+
+        tags.push(
+            ...data.excluded_interests.map(
+                interest => `Exclude: ${interest}`
             )
-        ].map(x => x.value)
-    };
+        );
+    }
 
-    // Validate request.
+    if (!tags.length) {
 
-    if (
-        !request.profile ||
-        request.from > request.to ||
-        !request.interests.length
-    ) {
-        $("error").textContent =
-            "Enter your name or ID, a valid date range " +
-            "and at least one interest.";
+        container.textContent =
+            "Your search preferences will appear here.";
 
         return;
     }
 
-    // Execute matching engine.
+    for (const tag of tags) {
 
-    const matches = findMatches(request);
+        const element = document.createElement("span");
 
-    const result = $("results");
+        element.className = "tag";
+        element.textContent = tag;
 
-    result.replaceChildren();
+        container.appendChild(element);
+    }
+}
 
-    // Display matching summary.
+// =========================================
+// SAFE HTML ELEMENT HELPER
+// =========================================
 
-    add(
-        result,
-        "p",
-        `${matches.length} compatible ${
-            matches.length === 1
-                ? "person"
-                : "people"
-        } within ${request.radius} miles of ${
-            request.location
-        }.`
+function element(tag, className, text) {
+
+    const node = document.createElement(tag);
+
+    if (className) {
+        node.className = className;
+    }
+
+    if (text !== undefined) {
+        node.textContent = text;
+    }
+
+    return node;
+}
+
+// =========================================
+// DISPLAY MATCHING DATING PROFILES
+// =========================================
+
+function renderMatches(matches) {
+
+    if (!Array.isArray(matches) || !matches.length) {
+        return;
+    }
+
+    const wrapper = element("div", "matches");
+
+    for (const match of matches) {
+
+        const card = element("article", "match-card");
+
+        const top = element("div", "match-top");
+
+        const avatar = element(
+            "div",
+            "match-avatar",
+            match.name.charAt(0)
+        );
+
+        const details = element("div");
+
+        details.append(
+            element(
+                "h3",
+                "",
+                `${match.name}, ${match.age}`
+            ),
+
+            element(
+                "div",
+                "match-location",
+                `${match.location} · ${match.distance} miles`
+            )
+        );
+
+        top.append(avatar, details);
+
+        card.appendChild(top);
+
+        card.appendChild(
+            element("p", "", match.bio)
+        );
+
+        const interests = element(
+            "div",
+            "match-interests"
+        );
+
+        for (const interest of match.interests) {
+
+            interests.appendChild(
+                element("span", "tag", interest)
+            );
+        }
+
+        card.appendChild(interests);
+
+        card.appendChild(
+            element(
+                "p",
+                "",
+                `Looking for: ${match.relationship}`
+            )
+        );
+
+        card.appendChild(
+            element(
+                "div",
+                "match-reason",
+                `✨ Why you matched: ${match.reason}`
+            )
+        );
+
+        wrapper.appendChild(card);
+    }
+
+    $("messages").appendChild(wrapper);
+
+    scrollToBottom();
+}
+
+// =========================================
+// SEND MESSAGE TO BACKEND
+// =========================================
+
+async function sendMessage(text) {
+
+    text = text.trim();
+
+    if (!text || busy || text.length > 1500) {
+        return;
+    }
+
+    busy = true;
+
+    $("sendButton").disabled = true;
+    $("resetButton").disabled = true;
+    $("messageInput").value = "";
+
+    $("examples").hidden = true;
+
+    addMessage("user", text);
+
+    const loading = addMessage(
+        "assistant loading",
+        "Finding your kind of date..."
     );
 
-    // Handle no matching profiles.
+    try {
 
-    if (!matches.length) {
+        const response = await fetch("/api/chat", {
 
-        add(
-            result,
-            "p",
-            "Try a wider radius, different dates " +
-            "or more interests."
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                message: text,
+
+                history: history.slice(-12),
+
+                criteria
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error || "Unable to complete search."
+            );
+        }
+
+        loading.remove();
+
+        criteria = data.criteria || criteria;
+
+        history.push({
+            role: "user",
+            content: text
+        });
+
+        history.push({
+            role: "assistant",
+            content: data.reply
+        });
+
+        addMessage("assistant", data.reply);
+
+        renderCriteria(criteria);
+
+        renderMatches(data.matches);
+
+    } catch (error) {
+
+        loading.remove();
+
+        addMessage(
+            "assistant",
+            "Sorry, I couldn't complete that search. " +
+            error.message +
+            " Please try again."
         );
+
+        $("messageInput").value = text;
+
+    } finally {
+
+        busy = false;
+
+        $("sendButton").disabled = false;
+        $("resetButton").disabled = false;
+
+        $("messageInput").focus();
     }
+}
 
-    // Display matching profiles.
+// =========================================
+// FORM SUBMISSION
+// =========================================
 
-    for (const p of matches) {
+$("chatForm").addEventListener("submit", event => {
 
-        const card = add(
-            result,
-            "article",
-            "",
-            "match"
-        );
+    event.preventDefault();
 
-        // Profile name.
+    sendMessage($("messageInput").value);
+});
 
-        add(card, "h3", p.name);
+// =========================================
+// ENTER TO SEND
+// SHIFT + ENTER FOR NEW LINE
+// =========================================
 
-        // Location and distance.
+$("messageInput").addEventListener("keydown", event => {
 
-        add(
-            card,
-            "p",
-            `${p.location} · ${
-                p.distance.toFixed(1)
-            } miles between preferred outing locations`
-        );
+    if (
+        event.key === "Enter" &&
+        !event.shiftKey &&
+        !event.isComposing
+    ) {
 
-        // Overlapping availability.
+        event.preventDefault();
 
-        add(
-            card,
-            "p",
-            `Shared availability: ${
-                p.overlapFrom
-            } to ${p.overlapTo}`
-        );
-
-        // Shared interests.
-
-        add(
-            card,
-            "p",
-            `Shared interests: ${p.shared.join(", ")}`
-        );
-
-        // Compatibility score.
-
-        add(
-            card,
-            "p",
-            `${p.score}% of your selected interests matched`,
-            "score"
-        );
+        sendMessage($("messageInput").value);
     }
 });
+
+// =========================================
+// SUGGESTED CONVERSATION STARTERS
+// =========================================
+
+document.querySelectorAll(".example").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        sendMessage(button.textContent);
+    });
+});
+
+// =========================================
+// RESET CONVERSATION
+// =========================================
+
+function resetConversation() {
+
+    if (busy) {
+        return;
+    }
+
+    history = [];
+    criteria = {};
+
+    $("messages").replaceChildren();
+    $("messageInput").value = "";
+    $("examples").hidden = false;
+
+    renderCriteria(criteria);
+
+    addMessage("assistant", welcomeMessage);
+}
+
+$("resetButton").addEventListener(
+    "click",
+    resetConversation
+);
+
+// =========================================
+// INITIALISE
+// =========================================
+
+resetConversation();
