@@ -1484,7 +1484,8 @@ export function onRequestGet(context) {
         api_key_configured:
             Boolean(context.env.OPENAI_API_KEY)
     });
-
+}
+    
 export default {
 
     async fetch(request, env) {
@@ -1518,4 +1519,3 @@ export default {
         return env.ASSETS.fetch(request);
     }
 };
-}
