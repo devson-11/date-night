@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>A Night Out | Find Your People</title>
+
+    <style>
+
+        /* =====================================
+           GLOBAL STYLING
+        ===================================== */
+
+        :root {
+            --purple: #9333ea;
+            --pink: #ec4899;
+            --orange: #fb923c;
+            --blue: #6366f1;
+            --background: #100b20;
+            --card: #211631;
+            --text: #ffffff;
+            --muted: #bdb2d0;
+            --border: #49365f;
+            --green: #34d399;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+
+            background:
+                radial-gradient(
+                    circle at 10% 10%,
+                    #581c8766,
+                    transparent 40%
+                ),
+                radial-gradient(
+                    circle at 90% 30%,
+                    #be185d44,
+                    transparent 40%
+                ),
+                var(--background);
+        }
+
+        /* =====================================
+           HEADER
+        ===================================== */
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 6%;
+            border-bottom: 1px solid #ffffff15;
+            background: #100b20aa;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            background: linear-gradient(
+                90deg,
+                #c084fc,
+                #f472b6,
+                #fb923c
+            );
+
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header-tagline {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* =====================================
+           HERO SECTION
+        ===================================== */
+
+        .hero {
+            text-align: center;
+            padding: 65px 20px 45px;
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 9px 18px;
+            border-radius: 30px;
+            background: #9333ea22;
+            border: 1px solid #c084fc55;
+            color: #e9d5ff;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 {
+            font-size: clamp(38px, 6vw, 68px);
+            line-height: 1.08;
+            margin: 25px 0 18px;
+            letter-spacing: -2px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(
+                90deg,
+                #c084fc,
+                #f472b6,
+                #fb923c
+            );
+
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 18px;
+            line-height: 1.7;
+            max-width: 650px;
+            margin: auto;
+        }
+
+        /* =====================================
+           MAIN LAYOUT
+        ===================================== */
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+            padding: 0 24px 60px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .panel {
+            background: linear-gradient(
+                145deg,
+                #281a3e,
+                #1a1229
+            );
+
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 30px;
+
+            box-shadow:
+                0 15px 40px #00000033;
+        }
+
+        .panel h2 {
+            font-size: 25px;
+            margin: 0 0 8px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        /* =====================================
+           FORM ELEMENTS
+        ===================================== */
+
+        .field {
+            margin-bottom: 24px;
+        }
+
+        .field-title {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #f3e8ff;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #120d20;
+            color: white;
+            font-size: 15px;
+            outline: none;
+            color-scheme: dark;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #c084fc;
+            box-shadow: 0 0 0 3px #9333ea22;
+        }
+
+        input::placeholder {
+            color: #8e809f;
+        }
+
+        .date-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .date-label {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        /* =====================================
+           GEOLOCATION RADIUS
+        ===================================== */
+
+        .radius-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .radius-value {
+            color: #f0abfc;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #d946ef;
+            cursor: pointer;
+            margin: 15px 0;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        /* =====================================
+           INTEREST CHIPS
+        ===================================== */
+
+        #interests {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .chip {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .chip input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+        }
+
+        .chip span {
+            display: inline-block;
+            padding: 10px 15px;
+            border-radius: 25px;
+            border: 1px solid var(--border);
+            background: #ffffff06;
+            color: #d8cce8;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .chip:hover span {
+            border-color: #c084fc;
+            transform: translateY(-2px);
+        }
+
+        .chip input:focus-visible + span {
+            outline: 2px solid white;
+            outline-offset: 3px;
+        }
+
+        .chip input:checked + span {
+            background: linear-gradient(
+                135deg,
+                #7c3aed,
+                #db2777
+            );
+
+            border-color: transparent;
+            color: white;
+
+            box-shadow:
+                0 4px 15px #9333ea44;
+        }
+
+        .chip input:checked + span::before {
+            content: "✓ ";
+        }
+
+        /* Activity icons */
+
+        .chip:nth-child(1) span::after {
+            content: " 🍽️";
+        }
+
+        .chip:nth-child(2) span::after {
+            content: " 🍸";
+        }
+
+        .chip:nth-child(3) span::after {
+            content: " 🎵";
+        }
+
+        .chip:nth-child(4) span::after {
+            content: " 🍺";
+        }
+
+        .chip:nth-child(5) span::after {
+            content: " 🎭";
+        }
+
+        .chip:nth-child(6) span::after {
+            content: " 🎤";
+        }
+
+        .chip:nth-child(7) span::after {
+            content: " 💃";
+        }
+
+        .chip:nth-child(8) span::after {
+            content: " 🎬";
+        }
+
+        .chip:nth-child(9) span::after {
+            content: " 🎨";
+        }
+
+        .chip:nth-child(10) span::after {
+            content: " 🍕";
+        }
+
+        /* =====================================
+           FIND MATCHES BUTTON
+        ===================================== */
+
+        .match-button {
+            width: 100%;
+            padding: 17px;
+            border: none;
+            border-radius: 14px;
+
+            background: linear-gradient(
+                100deg,
+                #7c3aed,
+                #db2777,
+                #ea580c
+            );
+
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+
+            box-shadow:
+                0 8px 25px #db277733;
+
+            transition: all 0.2s;
+        }
+
+        .match-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px #db277766;
+        }
+
+        .match-button:active {
+            transform: translateY(0);
+        }
+
+        #error {
+            color: #fda4af;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: 12px;
+        }
+
+        /* =====================================
+           MATCHING RESULTS
+        ===================================== */
+
+        #results {
+            min-height: 300px;
+        }
+
+        #results > p {
+            color: #e9d5ff;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .match {
+            background: linear-gradient(
+                135deg,
+                #34204b,
+                #241830
+            );
+
+            border: 1px solid #654480;
+            border-radius: 17px;
+            padding: 22px;
+            margin-top: 16px;
+
+            position: relative;
+            overflow: hidden;
+
+            transition: 0.2s;
+
+            animation: fadeIn 0.4s ease;
+        }
+
+        .match::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+
+            background: linear-gradient(
+                #a855f7,
+                #ec4899,
+                #fb923c
+            );
+        }
+
+        .match:hover {
+            border-color: #c084fc;
+            transform: translateY(-2px);
+        }
+
+        .match h3 {
+            font-size: 21px;
+            margin: 0 0 12px;
+            color: white;
+        }
+
+        .match h3::before {
+            content: "👤 ";
+        }
+
+        .match p {
+            font-size: 13px;
+            color: #cfc1df;
+            line-height: 1.6;
+            margin: 7px 0;
+        }
+
+        .match .score {
+            display: inline-block;
+            color: #6ee7b7;
+            background: #10b98118;
+            border: 1px solid #10b98144;
+            border-radius: 20px;
+            padding: 7px 12px;
+            margin-top: 12px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 15px;
+            color: var(--muted);
+        }
+
+        .empty-icon {
+            font-size: 58px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: white;
+            font-size: 21px;
+        }
+
+        .empty-state p {
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* =====================================
+           HOW IT WORKS
+        ===================================== */
+
+        .how-it-works {
+            margin-top: 55px;
+            text-align: center;
+        }
+
+        .how-it-works h2 {
+            font-size: 30px;
+            margin-bottom: 28px;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .step {
+            padding: 26px 20px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: #ffffff04;
+        }
+
+        .step-icon {
+            font-size: 35px;
+            margin-bottom: 15px;
+        }
+
+        .step h3 {
+            margin: 10px 0;
+            font-size: 18px;
+        }
+
+        .step p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* =====================================
+           FOOTER
+        ===================================== */
+
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            border-top: 1px solid #ffffff15;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        /* =====================================
+           MOBILE RESPONSIVENESS
+        ===================================== */
+
+        @media (max-width: 800px) {
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .steps {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding-top: 40px;
+            }
+
+            .header-tagline {
+                display: none;
+            }
+
+            .panel {
+                padding: 22px;
+            }
+        }
+
+        @media (max-width: 420px) {
+
+            .date-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .chip span {
+                padding: 9px 12px;
+                font-size: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+    </style>
+
+    <!-- Existing JavaScript matching engine -->
+
+    <script src="index.js" defer></script>
+
+</head>
+
+<body>
+
+    <!-- =====================================
+         HEADER
+    ====================================== -->
+
+    <header>
+
+        <div class="logo">
+            🌙 <span>A Night Out</span>
+        </div>
+
+        <div class="header-tagline">
+            Discover. Connect. Go out.
+        </div>
+
+    </header>
+
+    <!-- =====================================
+         HERO
+    ====================================== -->
+
+    <section class="hero">
+
+        <div class="hero-badge">
+            ✨ A NEW WAY TO SOCIALISE
+        </div>
+
+        <h1>
+            Great nights.<br>
+            <span class="gradient-text">
+                Even better company.
+            </span>
+        </h1>
+
+        <p>
+            Find people who share your interests,
+            want to explore the same places
+            and are available when you are.
+        </p>
+
+    </section>
+
+    <!-- =====================================
+         MAIN CONTENT
+    ====================================== -->
+
+    <main class="container">
+
+        <div class="layout">
+
+            <!-- MATCHING REQUEST FORM -->
+
+            <section class="panel">
+
+                <h2>🎉 Plan your night out</h2>
+
+                <p class="subtitle">
+                    Tell us where you want to go
+                    and what you enjoy.
+                    We'll find people with similar plans.
+                </p>
+
+                <form id="outing">
+
+                    <!-- PROFILE -->
+
+                    <div class="field">
+
+                        <label class="field-title"
+                               for="profile">
+                            👤 Name or Profile ID
+                        </label>
+
+                        <input
+                            type="text"
+                            id="profile"
+                            placeholder="Enter your name or profile ID"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- OUTING LOCATION -->
+
+                    <div class="field">
+
+                        <label class="field-title"
+                               for="location">
+                            📍 Where would you like to go?
+                        </label>
+
+                        <select id="location" required>
+
+                            <!-- Populated by index.js -->
+
+                        </select>
+
+                        <p class="hint">
+                            Choose where you want to socialise,
+                            not necessarily where you live.
+                        </p>
+
+                    </div>
+
+                    <!-- GEOGRAPHICAL RADIUS -->
+
+                    <div class="field">
+
+                        <div class="radius-heading">
+
+                            <label class="field-title"
+                                   for="radius">
+                                🌍 Search radius
+                            </label>
+
+                            <div class="radius-value">
+
+                                <output
+                                    id="miles"
+                                    for="radius"
+                                >10</output> miles
+
+                            </div>
+
+                        </div>
+
+                        <input
+                            type="range"
+                            id="radius"
+                            min="1"
+                            max="50"
+                            step="1"
+                            value="10"
+                        >
+
+                        <div class="range-labels">
+                            <span>1 mile</span>
+                            <span>25 miles</span>
+                            <span>50 miles</span>
+                        </div>
+
+                        <p class="hint">
+                            Match with people whose preferred
+                            outing locations are within
+                            your chosen radius.
+                        </p>
+
+                    </div>
+
+                    <!-- AVAILABILITY -->
+
+                    <div class="field">
+
+                        <div class="field-title">
+                            📅 When are you available?
+                        </div>
+
+                        <div class="date-grid">
+
+                            <div>
+
+                                <label
+                                    class="date-label"
+                                    for="from"
+                                >
+                                    From
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="from"
+                                    required
+                                >
+
+                            </div>
+
+                            <div>
+
+                                <label
+                                    class="date-label"
+                                    for="to"
+                                >
+                                    Until
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="to"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+                        <p class="hint">
+                            No need to choose a specific time.
+                            Arrange that once you've connected.
+                        </p>
+
+                    </div>
+
+                    <!-- INTERESTS -->
+
+                    <div class="field">
+
+                        <div class="field-title">
+                            💜 What do you enjoy?
+                        </div>
+
+                        <p class="hint">
+                            Select as many activities as you like.
+                        </p>
+
+                        <div id="interests">
+
+                            <!-- Populated by index.js -->
+
+                        </div>
+
+                    </div>
+
+                    <!-- SUBMIT -->
+
+                    <button
+                        type="submit"
+                        class="match-button"
+                    >
+                        ✨ Find My Matches
+                    </button>
+
+                    <div
+                        id="error"
+                        role="alert"
+                    ></div>
+
+                </form>
+
+            </section>
+
+            <!-- MATCHING RESULTS -->
+
+            <section class="panel">
+
+                <h2>💫 Your matches</h2>
+
+                <p class="subtitle">
+                    Discover people who share your interests,
+                    availability and preferred locations.
+                </p>
+
+                <div id="results" aria-live="polite">
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">
+                            🥂
+                        </div>
+
+                        <h3>
+                            Your next great night starts here
+                        </h3>
+
+                        <p>
+                            Complete your preferences and
+                            select Find My Matches to discover
+                            people with similar plans.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- =================================
+             HOW IT WORKS
+        ================================== -->
+
+        <section class="how-it-works">
+
+            <h2>
+                It's as simple as
+                <span class="gradient-text">
+                    1, 2, 3
+                </span>
+            </h2>
+
+            <div class="steps">
+
+                <article class="step">
+
+                    <div class="step-icon">
+                        📍
+                    </div>
+
+                    <h3>Choose your area</h3>
+
+                    <p>
+                        Select your preferred outing location
+                        and how far you are willing to travel.
+                    </p>
+
+                </article>
+
+                <article class="step">
+
+                    <div class="step-icon">
+                        💜
+                    </div>
+
+                    <h3>Find your people</h3>
+
+                    <p>
+                        Discover people with shared interests
+                        and overlapping availability.
+                    </p>
+
+                </article>
+
+                <article class="step">
+
+                    <div class="step-icon">
+                        🎉
+                    </div>
+
+                    <h3>Make it a night out</h3>
+
+                    <p>
+                        Connect and arrange a date,
+                        time and venue together.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
+
+    <footer>
+
+        <strong>A Night Out</strong>
+
+        <br>
+
+        Same interests. Same plans. New connections.
+
+        <br>
+
+        Proof of Concept · Demonstration profiles only
+
+    </footer>
+
+</body>
+</html>
