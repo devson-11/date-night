@@ -3,8 +3,11 @@
     "main": "src/worker.js",
     "compatibility_date": "2026-12-17",
     "keep_vars": true,
-   "vars": {
-    "OPENAI_MODEL": "gpt-5-mini"
+    "observability": {
+        "enabled": true
+    },
+    "vars": {
+        "OPENAI_MODEL": "gpt-5-mini"
     },
     "assets": {
         "directory": "./public",
